@@ -91,7 +91,7 @@ form.addEventListener('submit', async e => {
   send.disabled = true; send.textContent = T.sending;
   let ok = false;
   try {
-    const stop = new AbortController(); setTimeout(() => stop.abort(), 9000);
+    const stop = new AbortController(); setTimeout(() => stop.abort(), 30000); // FormSubmit can take well over 9 s to answer
     const r = await fetch(`https://formsubmit.co/ajax/${D.email}`, {
       method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: subject, _replyto: email, _template: 'table', _captcha: 'false', email, type, length: len, budget: money, details: more || '-' }),
