@@ -2,7 +2,7 @@
 // To change text or add a video: edit this file, then run:  node build.mjs
 import { writeFileSync } from 'node:fs';
 
-const BASE = (process.env.SITE_URL || 'https://ftq12.github.io/').replace(/\/?$/, '/');
+const BASE = (process.env.SITE_URL || 'https://ftq13.online/').replace(/\/?$/, '/');
 const EMAIL = 'minatowa09@gmail.com';
 const PHONE = '213778103734';
 const INSTAGRAM = 'https://www.instagram.com/ftq_.8/';

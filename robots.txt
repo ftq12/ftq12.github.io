@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ftq12.github.io/sitemap.xml
+Sitemap: https://ftq13.online/sitemap.xml
