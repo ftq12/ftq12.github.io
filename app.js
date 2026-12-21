@@ -32,7 +32,8 @@ function draw() {
 function tick(now) {
   raf = 0;
   if (!playing || !visible || document.hidden) return;
-  time = (time + Math.min(.1, (now - last) / 1000)) % TOTAL;
+  // the first frame can be stamped slightly before run() was called, so never step backwards
+  time = (time + Math.max(0, Math.min(.1, (now - last) / 1000))) % TOTAL;
   last = now; draw(); raf = requestAnimationFrame(tick);
 }
 function run() { if (!raf && playing) { last = performance.now(); raf = requestAnimationFrame(tick); } }
