@@ -5,6 +5,8 @@ import { writeFileSync } from 'node:fs';
 const BASE = (process.env.SITE_URL || 'https://ftq13.online/').replace(/\/?$/, '/');
 const EMAIL = 'minatowa09@gmail.com';
 const PHONE = '213778103734';
+// Web3Forms access key (public by design). Empty: the form offers WhatsApp, Gmail and copy instead.
+const FORM_KEY = '';
 const INSTAGRAM = 'https://www.instagram.com/ftq_.8/';
 
 // The order here is the order on the timeline. cat: doc, vlog, game or ad.
@@ -62,7 +64,8 @@ const TEXT = {
     js: {
       sending: 'Sending...', send: 'Send request', sent: "Sent. I'll reply to your email soon.",
       eType: 'Pick a type of video.', eEmail: 'Enter your email so I can reply.', eLen: 'Add the length and your budget.',
-      failed: "The form couldn't send. Your message is ready, pick another way to send it:",
+      ready: 'Your message is ready. Pick how to send it:',
+      failed: "Your message may not have arrived. To be sure, send it another way:",
       gmail: 'Send with Gmail', wa: 'Send on WhatsApp', copy: 'Copy the message', copied: 'Copied',
       subject: 'New video project', labels: ['Email', 'Type', 'Length', 'Budget', 'Details'], money: '$%', play: 'Play timeline', pause: 'Pause timeline',
     },
@@ -110,7 +113,8 @@ const TEXT = {
     js: {
       sending: 'جارٍ الإرسال...', send: 'أرسل الطلب', sent: 'تم الإرسال. سأرد على بريدك قريباً.',
       eType: 'اختر نوع الفيديو.', eEmail: 'اكتب بريدك لأتمكن من الرد.', eLen: 'أضف المدة والميزانية.',
-      failed: 'لم يتم إرسال النموذج. رسالتك جاهزة، اختر طريقة أخرى لإرسالها:',
+      ready: 'رسالتك جاهزة. اختر طريقة إرسالها:',
+      failed: 'قد لا تكون رسالتك وصلت. للتأكد، أرسلها بطريقة أخرى:',
       gmail: 'أرسل عبر Gmail', wa: 'أرسل عبر واتساب', copy: 'انسخ الرسالة', copied: 'تم النسخ',
       subject: 'مشروع فيديو جديد', labels: ['البريد', 'النوع', 'المدة', 'الميزانية', 'التفاصيل'], money: '% ر.س', play: 'تشغيل التايم لاين', pause: 'إيقاف التايم لاين',
     },
@@ -237,7 +241,7 @@ ${t.process.map(([a, b]) => `<li><h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join(
 <li><a href="mailto:${EMAIL}">${esc(t.em)}<span dir="ltr">${EMAIL}</span></a></li>
 </ul>
 </div>
-<form id="req" novalidate action="https://formsubmit.co/${EMAIL}" method="post">
+<form id="req" novalidate action="mailto:${EMAIL}" method="post" enctype="text/plain">
 <fieldset><legend>${esc(t.form.type)}</legend>
 <div class="chips">${t.form.types.map((x, i) => `<label><input type="radio" name="type" value="${esc(x)}"${i ? '' : ' aria-describedby="eType"'}><span>${esc(x)}</span></label>`).join('')}</div>
 <p class="err" id="eType" role="alert"></p></fieldset>
@@ -265,7 +269,7 @@ ${t.process.map(([a, b]) => `<li><h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join(
 <a id="pLink" target="_blank" rel="noopener">${esc(t.onYt)}</a>
 </dialog>
 
-<script type="application/json" id="data">${json({ lang: l, email: EMAIL, phone: PHONE, sec: SECONDS_PER_CLIP, watch: t.watch, js: t.js, videos: vids.map(v => ({ t: v.t, by: v.by, href: v.href, yt: v.yt || '' })) })}</script>
+<script type="application/json" id="data">${json({ lang: l, email: EMAIL, phone: PHONE, key: FORM_KEY, sec: SECONDS_PER_CLIP, watch: t.watch, js: t.js, videos: vids.map(v => ({ t: v.t, by: v.by, href: v.href, yt: v.yt || '' })) })}</script>
 <script src="app.js" defer></script>
 </body>
 </html>

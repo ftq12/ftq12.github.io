@@ -88,29 +88,37 @@ form.addEventListener('submit', async e => {
   if (badType || badMail || badLen) { (badType ? form.querySelector('[name=type]') : badMail ? $('fEmail') : len ? $('fBud') : $('fLen')).focus(); return; }
 
   const money = T.money.replace('%', () => bud), subject = `${T.subject} - ${type}`;
+  // the same message by WhatsApp, Gmail or copy
+  const otherWays = text => {
+    const L = T.labels, q = encodeURIComponent;
+    const body = [email, type, len, money, more].map((x, i) => x && `${L[i]}: ${x}`).filter(Boolean).join('\n');
+    const link = (label, href) => { const a = document.createElement('a'); a.className = 'btn'; a.textContent = label; a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn'; copy.textContent = T.copy;
+    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(body); copy.textContent = T.copied; } catch { /* clipboard not allowed */ } });
+    const row = document.createElement('div'); row.className = 'alts';
+    row.append(
+      link(T.wa, `https://wa.me/${D.phone}?text=${q(subject + '\n\n' + body)}`),
+      link(T.gmail, `https://mail.google.com/mail/?view=cm&fs=1&to=${D.email}&su=${q(subject)}&body=${q(body)}`), copy);
+    const p = document.createElement('p'); p.textContent = text;
+    result.replaceChildren(p, row);
+    result.scrollIntoView({ block: 'nearest' });
+  };
+  if (!D.key) { otherWays(T.ready); return; }
+
+  result.replaceChildren();
   send.disabled = true; send.textContent = T.sending;
+  const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 12000);
   let ok = false;
   try {
-    const stop = new AbortController(); setTimeout(() => stop.abort(), 30000); // FormSubmit can take well over 9 s to answer
-    const r = await fetch(`https://formsubmit.co/ajax/${D.email}`, {
+    const r = await fetch('https://api.web3forms.com/submit', {
       method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ _subject: subject, _replyto: email, _template: 'table', _captcha: 'false', email, type, length: len, budget: money, details: more || '-' }),
+      body: JSON.stringify({ access_key: D.key, subject, email, type, length: len, budget: money, details: more || '-' }),
     });
-    ok = r.ok && String((await r.json()).success) === 'true';
-  } catch { /* offline or blocked: show the other ways below */ }
+    ok = r.ok && (await r.json()).success === true;
+  } catch { /* offline, blocked or too slow: other ways are shown below */ }
+  clearTimeout(limit);
   send.disabled = false; send.textContent = T.send;
-
-  const p = document.createElement('p');
-  if (ok) { form.reset(); p.textContent = T.sent; result.replaceChildren(p); return; }
-  p.textContent = T.failed;
-  const L = T.labels, q = encodeURIComponent;
-  const body = [email, type, len, money, more].map((x, i) => x && `${L[i]}: ${x}`).filter(Boolean).join('\n');
-  const link = (text, href) => { const a = document.createElement('a'); a.className = 'btn'; a.textContent = text; a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
-  const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn'; copy.textContent = T.copy;
-  copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(body); copy.textContent = T.copied; } catch { /* clipboard not allowed */ } });
-  const row = document.createElement('div'); row.className = 'alts';
-  row.append(
-    link(T.wa, `https://wa.me/${D.phone}?text=${q(subject + '\n\n' + body)}`),
-    link(T.gmail, `https://mail.google.com/mail/?view=cm&fs=1&to=${D.email}&su=${q(subject)}&body=${q(body)}`), copy);
-  result.replaceChildren(p, row);
+  if (!ok) { otherWays(T.failed); return; }
+  form.reset();
+  const p = document.createElement('p'); p.textContent = T.sent; result.replaceChildren(p);
 });
