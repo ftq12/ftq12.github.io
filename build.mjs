@@ -6,7 +6,7 @@ const BASE = (process.env.SITE_URL || 'https://ftq13.online/').replace(/\/?$/, '
 const EMAIL = 'minatowa09@gmail.com';
 const PHONE = '213778103734';
 // Web3Forms access key (public by design). Empty: the form offers WhatsApp, Gmail and copy instead.
-const FORM_KEY = '';
+const FORM_KEY = 'c1a73bd8-2990-47f3-985d-1b3e5780bb3e';
 const INSTAGRAM = 'https://www.instagram.com/ftq_.8/';
 
 // The order here is the order on the timeline. cat: doc, vlog, game or ad.
